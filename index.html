@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Test: Set A</title>
+    
+    <!-- นำเข้า React และ ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- นำเข้า Babel เพื่อแปลง JSX ใน Browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- นำเข้า Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons (สร้างแบบ SVG Inline เพื่อไม่ต้องพึ่ง Library ภายนอกให้ยุ่งยาก) ---
+        const CheckCircle2 = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        );
+        const XCircle = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        );
+        const User = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        );
+        const Loader2 = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        );
+        const CloudUpload = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+        );
+
+        // --- Configuration ---
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwM3b6naHe3WnWLbWKhZP0Yg7YkPfQBjXxCgaUfTQv_KHK0JRgpxYH28O1agX2uRols/exec"; 
+
+        // --- Data Section ---
+        const examData = [
+            // --- Part 1: Situation 1 ---
+            { id: 1, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 1: At the sports store (Questions 1-5)", contextText: `Sam: Look at these professional running shoes! They look fast.\nBen: Yeah, but look at the price. They cost $350!\nSam: Oh wow. That is (1) _______ expensive. I can’t afford them.\nBen: Do you have any money?\nSam: I have about $200 in my wallet.\nBen: You don't have (2) _______ money to buy them. Why don't you wait?\nSam: But I want them for the race tomorrow. Can you (3) _______ me $150?\nBen: Sorry, I’m (4) _______ right now. I bought a new racket yesterday.\nSam: Okay. I guess I have to (5) _______ more money first.`, question: "(1) Choose the correct answer.", options: ["too", "enough", "many", "some"], correct: 0 },
+            { id: 2, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 1: At the sports store", question: "(2) Choose the correct answer.", options: ["many", "much", "too", "a few"], correct: 1 },
+            { id: 3, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 1: At the sports store", question: "(3) Choose the correct answer.", options: ["borrow", "lend", "sell", "swap"], correct: 1 },
+            { id: 4, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 1: At the sports store", question: "(4) Choose the correct answer.", options: ["rich", "broke", "happy", "busy"], correct: 1 },
+            { id: 5, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 1: At the sports store", question: "(5) Choose the correct answer.", options: ["waste", "save", "spend", "lose"], correct: 1 },
+            // --- Part 1: Situation 2 ---
+            { id: 6, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 2: Reading a Sign (Questions 6-10)", contextText: `BIG SCHOOL FAIR!\nSell your old stuff! Find great deals!\nOld Games: Board games and puzzles ($2 - $8)\nBackpacks: Used bags (Buy 1 Get 1 Free!)\nPosters: Movie and band posters (20 cents each)\nWhere: School Gym | When: Friday, 3:00 PM – 6:00 PM\nNote: Cash only. No credit cards or apps.`, question: "What is the purpose of this sign?", options: ["To ask for donations", "To sell items at a fair", "To find a lost bag", "To teach art"], correct: 1 },
+            { id: 7, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 2: Reading a Sign", question: "If you buy one backpack, what happens?", options: ["It costs $50.", "You get another one for free.", "You get a free game.", "You must use a card."], correct: 1 },
+            { id: 8, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 2: Reading a Sign", question: "How much does a poster cost?", options: ["2 dollars", "8 dollars", "20 cents", "It is free"], correct: 2 },
+            { id: 9, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 2: Reading a Sign", question: "Which payment method is NOT accepted?", options: ["Coins", "10-dollar bill", "Credit card", "Cash"], correct: 2 },
+            { id: 10, part: "Part 1: Language Use & Visual Reading", contextTitle: "Situation 2: Reading a Sign", question: "The word \"Used\" in the sign usually means _______ things.", options: ["brand new", "second-hand", "very expensive", "broken"], correct: 1 },
+            // --- Part 2: Situation 1 (Bakery) ---
+            { id: 11, part: "Part 2: Speaking", contextTitle: "Situation: At a bakery (Questions 11-15)", contextText: `Staff: Can I help you?\nCustomer: Yes, I’m looking for a birthday cake.\nStaff: This chocolate cake is very popular. It tastes (11) _______.\nCustomer: How much is it?\nStaff: It’s $60.\nCustomer: Oh, that is (12) _______ expensive for me. I only have $40.\nStaff: How about this one? It’s (13) _______ than the first one. It’s only $35.\nCustomer: Great! I’ll (14) _______ it. Here is the cash.\nStaff: Thank you. Here is your (15) _______.`, question: "(11) Choose the correct answer.", options: ["good", "bad", "well", "badly"], correct: 0 },
+            { id: 12, part: "Part 2: Speaking", contextTitle: "Situation: At a bakery", question: "(12) Choose the correct answer.", options: ["too", "enough", "many", "much"], correct: 0 },
+            { id: 13, part: "Part 2: Speaking", contextTitle: "Situation: At a bakery", question: "(13) Choose the correct answer.", options: ["cheap", "cheapest", "cheaper", "as cheap"], correct: 2 },
+            { id: 14, part: "Part 2: Speaking", contextTitle: "Situation: At a bakery", question: "(14) Choose the correct answer.", options: ["sell", "take", "spend", "lend"], correct: 1 },
+            { id: 15, part: "Part 2: Speaking", contextTitle: "Situation: At a bakery", question: "(15) Choose the correct answer.", options: ["bill", "receipt", "menu", "prescription"], correct: 1 },
+            // --- Part 2: Situation 2 (Classroom) ---
+            { id: 16, part: "Part 2: Speaking", contextTitle: "Situation: In the classroom (Questions 16-20)", contextText: `A: I forgot my calculator. Can I (16) _______ yours for a minute?\nB: I don’t have (17) _______ pens or calculators to spare right now. I’m using them.\nA: Oh no. I don't have (18) _______ time to go back to my locker.\nB: Wait! I can (19) _______ you my old one. It’s in my bag.\nA: Thanks! You are (20) _______ classmate in the world!`, question: "(16) Choose the correct answer.", options: ["lend", "borrow", "save", "earn"], correct: 1 },
+            { id: 17, part: "Part 2: Speaking", contextTitle: "Situation: In the classroom", question: "(17) Choose the correct answer.", options: ["much", "many", "some", "a lot"], correct: 1 },
+            { id: 18, part: "Part 2: Speaking", contextTitle: "Situation: In the classroom", question: "(18) Choose the correct answer.", options: ["too", "many", "enough", "some"], correct: 2 },
+            { id: 19, part: "Part 2: Speaking", contextTitle: "Situation: In the classroom", question: "(19) Choose the correct answer.", options: ["borrow", "sell", "buy", "lend"], correct: 3 },
+            { id: 20, part: "Part 2: Speaking", contextTitle: "Situation: In the classroom", question: "(20) Choose the correct answer.", options: ["the best", "better", "good", "as good as"], correct: 0 },
+            // --- Part 3: Passage 1 ---
+            { id: 21, part: "Part 3: Reading", contextTitle: "Passage 1: Treasure in the Trash (Questions 21-25)", contextText: `"Before you clean your attic, look closely! Some old items are very valuable. Rare comic books from the 1960s can be worth millions. A 'Spider-Man' comic once sold for $3.6 million! Also, old vinyl records of famous bands like The Beatles are worth a lot of money. Even vintage video game cartridges can sell for $100,000. So, don't throw away your parents' old boxes. There might be a fortune inside!"`, question: "The best title for this passage is _______.", options: ["How to Draw Comics", "Cleaning the House", "Expensive Old Items", "The Beatles Story"], correct: 2 },
+            { id: 22, part: "Part 3: Reading", contextTitle: "Passage 1: Treasure in the Trash", question: "The word \"fortune\" in the text means _______.", options: ["a lot of money", "bad luck", "a heavy box", "a new comic"], correct: 0 },
+            { id: 23, part: "Part 3: Reading", contextTitle: "Passage 1: Treasure in the Trash", question: "Which item is NOT mentioned as valuable?", options: ["Comic books", "Vinyl records", "Old clothes", "Video games"], correct: 2 },
+            { id: 24, part: "Part 3: Reading", contextTitle: "Passage 1: Treasure in the Trash", question: "Why are some old comics valuable?", options: ["They are very new.", "They are rare.", "They are made of plastic.", "They are free."], correct: 1 },
+            { id: 25, part: "Part 3: Reading", contextTitle: "Passage 1: Treasure in the Trash", question: "What does the writer suggest?", options: ["Buy new games.", "Throw away old boxes.", "Check old items before throwing them.", "Clean the attic every day."], correct: 2 },
+            // --- Part 3: Passage 2 ---
+            { id: 26, part: "Part 3: Reading", contextTitle: "Passage 2: City Comparison (Questions 26-30)", contextText: `"Tokyo is one of the busiest cities, but it has the cleanest streets. The train system is better than in most other countries. It is also one of the safest places to live. However, the cost of renting an apartment in Tokyo can be more expensive than in Bangkok."`, question: "Tokyo is described as _______.", options: ["the quietest city", "one of the busiest cities", "very dirty", "dangerous"], correct: 1 },
+            { id: 27, part: "Part 3: Reading", contextTitle: "Passage 2: City Comparison", question: "The streets in Tokyo are _______.", options: ["the dirtiest", "the cleanest", "very wide", "very dark"], correct: 1 },
+            { id: 28, part: "Part 3: Reading", contextTitle: "Passage 2: City Comparison", question: "\"The train system is better than...\" The word 'better' is a _______.", options: ["superlative adjective", "comparative adjective", "adverb", "noun"], correct: 1 },
+            { id: 29, part: "Part 3: Reading", contextTitle: "Passage 2: City Comparison", question: "Which sentence is TRUE?", options: ["Bangkok is busier than Tokyo.", "Tokyo is safer than many places.", "Tokyo has the worst trains.", "Tokyo is as cheap as Bangkok."], correct: 1 },
+            { id: 30, part: "Part 3: Reading", contextTitle: "Passage 2: City Comparison", question: "Renting an apartment in Tokyo is _______.", options: ["very cheap", "cheaper than Bangkok", "more expensive than Bangkok", "free"], correct: 2 },
+            // --- Part 4: Writing & Grammar ---
+            { id: 31, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions (31-40)", question: "Choose the correct structure for a short note to a friend.", options: ["To Manager, / Need help. / Yours", "Hey Pete, / Can you lend me a pen? / Thanks, Jane", "Dear Sir, / Give me a pen. / Bye", "To whom it may concern / I am Jane / Hello"], correct: 1 },
+            { id: 32, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "This jacket is too big. It is _______.", options: ["not small enough", "not big enough", "too small", "big enough"], correct: 0 },
+            { id: 33, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "My sister sings very _______.", options: ["beautiful", "beautifully", "beauty", "bad"], correct: 1 },
+            { id: 34, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "I don't have _______ pencils in my bag.", options: ["much", "a little", "many", "too much"], correct: 2 },
+            { id: 35, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "\"My car is as fast as yours.\" This means:", options: ["My car is slower.", "Your car is faster.", "Both cars have the same speed.", "My car is the fastest."], correct: 2 },
+            { id: 36, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "Which sentence is correct?", options: ["He plays football good.", "He plays football well.", "He plays football slow.", "He plays football quick."], correct: 1 },
+            { id: 37, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "There is too _______ salt in this soup.", options: ["many", "much", "few", "a lot"], correct: 1 },
+            { id: 38, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "Order the message: 1. I’ll be late. 2. Hi Mom, 3. Don't wait for dinner. 4. Love, Tom.", options: ["2-1-3-4", "1-2-3-4", "4-3-2-1", "3-1-2-4"], correct: 0 },
+            { id: 39, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "Complete: \"A plane flies _______ than a bird.\"", options: ["fast", "fastly", "more faster", "faster"], correct: 3 },
+            { id: 40, part: "Part 4: Writing & Grammar", contextTitle: "Grammar Questions", question: "\"I want to buy the bag, but I don't have enough money.\" means:", options: ["The bag is too cheap.", "The bag is too expensive.", "The bag is not expensive.", "I have a lot of money."], correct: 1 }
+        ];
+
+        function ExamApp() {
+            const [studentInfo, setStudentInfo] = useState({
+                name: '', classLevel: '', number: '', studentId: ''
+            });
+            const [answers, setAnswers] = useState({});
+            const [isSubmitted, setIsSubmitted] = useState(false);
+            const [score, setScore] = useState(0);
+            const [showError, setShowError] = useState(false);
+            const [isSaving, setIsSaving] = useState(false);
+            const [saveStatus, setSaveStatus] = useState(null); 
+
+            let currentContextTitle = "";
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setStudentInfo(prev => ({ ...prev, [name]: value }));
+            };
+
+            const handleOptionSelect = (questionId, optionIndex) => {
+                if (isSubmitted) return;
+                setAnswers(prev => ({ ...prev, [questionId]: optionIndex }));
+            };
+
+            const submitToGoogleSheets = async (finalScore) => {
+                if (!GOOGLE_SCRIPT_URL) return;
+                setIsSaving(true);
+                setSaveStatus(null);
+                try {
+                    const timestamp = new Date().toLocaleString('th-TH');
+                    const formData = new FormData();
+                    formData.append('timestamp', timestamp);
+                    formData.append('name', studentInfo.name);
+                    formData.append('studentId', studentInfo.studentId);
+                    formData.append('classLevel', studentInfo.classLevel);
+                    formData.append('number', studentInfo.number);
+                    formData.append('score', finalScore);
+
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST', body: formData, mode: 'no-cors', keepalive: true 
+                    });
+                    setSaveStatus('success');
+                } catch (error) {
+                    console.error("Error saving to sheets:", error);
+                    setSaveStatus('error');
+                } finally {
+                    setIsSaving(false);
+                }
+            };
+
+            const calculateScore = () => {
+                let newScore = 0;
+                examData.forEach(q => {
+                    if (answers[q.id] === q.correct) newScore += 0.25;
+                });
+                setScore(newScore);
+                setIsSubmitted(true);
+                submitToGoogleSheets(newScore);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const handleSubmit = () => {
+                if (!studentInfo.name || !studentInfo.studentId) {
+                    setShowError(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                setShowError(false);
+                const unanswered = examData.filter(q => answers[q.id] === undefined);
+                if (unanswered.length > 0) {
+                    if(!confirm(`คุณยังไม่ได้ทำข้อสอบอีก ${unanswered.length} ข้อ ยืนยันที่จะส่งคำตอบหรือไม่?`)) return;
+                }
+                calculateScore();
+            };
+
+            const getOptionLabel = (index) => String.fromCharCode(97 + index) + ".";
+
+            return (
+                <div className="min-h-screen py-8 px-4 max-w-3xl mx-auto space-y-6">
+                    <div className="text-center space-y-2 mb-8">
+                        <h1 className="text-3xl font-bold text-indigo-700">ข้อสอบออนไลน์</h1>
+                        <h2 className="text-xl font-semibold text-slate-600">ข้อสอบคู่ขนาน ชุดที่ 1 (Parallel Test: Set A)</h2>
+                        <p className="text-sm text-slate-500">Subject: English | Total Questions: 40 | Total Score: 10</p>
+                    </div>
+
+                    {isSubmitted && (
+                        <div className="bg-green-50 border-2 border-green-500 rounded-xl shadow-lg relative overflow-hidden p-6 mb-6">
+                            {isSaving && (
+                            <div className="absolute top-0 left-0 w-full bg-yellow-100 text-yellow-800 text-center py-2 text-sm font-bold flex items-center justify-center animate-pulse border-b border-yellow-300">
+                                <Loader2 className="w-4 h-4 animate-spin mr-2" /> กำลังส่งข้อมูลไปยังเซิร์ฟเวอร์... ห้ามปิดหน้าจอนี้!
+                            </div>
+                            )}
+                            
+                            <div className={`pt-8 text-center space-y-4 ${isSaving ? 'opacity-50' : ''}`}>
+                                <div className="flex justify-center">
+                                    {saveStatus === 'success' ? (
+                                    <div className="relative">
+                                        <CheckCircle2 className="w-16 h-16 text-green-600" />
+                                        <div className="absolute -right-2 -bottom-2 bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full border border-green-200 flex items-center shadow-sm">
+                                            <CloudUpload className="w-3 h-3 mr-1" /> บันทึกแล้ว
+                                        </div>
+                                    </div>
+                                    ) : saveStatus === 'error' ? (
+                                    <XCircle className="w-16 h-16 text-red-600" />
+                                    ) : (
+                                    <Loader2 className="w-16 h-16 text-indigo-400 animate-spin" />
+                                    )}
+                                </div>
+                                
+                                <h3 className="text-2xl font-bold text-green-800">
+                                    {saveStatus === 'success' ? "ส่งข้อสอบและบันทึกข้อมูลเรียบร้อย!" : "คำนวณคะแนนแล้ว (กำลังบันทึก...)"}
+                                </h3>
+                                {saveStatus === 'error' && (
+                                    <div className="bg-red-50 p-3 rounded text-red-600 text-sm border border-red-200">
+                                    เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาแจ้งครูผู้สอนพร้อมแคปหน้าจอนี้
+                                    </div>
+                                )}
+                                <div className="p-4 bg-white rounded-lg inline-block shadow-sm">
+                                    <span className="text-slate-500 text-lg">คะแนนที่ได้</span>
+                                    <div className="text-5xl font-bold text-indigo-600 my-2">{score} / 10</div>
+                                </div>
+                                <div className="text-left bg-white p-4 rounded mt-4 text-sm border space-y-1 relative">
+                                    <p><strong>ชื่อ:</strong> {studentInfo.name}</p>
+                                    <p><strong>ชั้น:</strong> {studentInfo.classLevel} <strong>เลขที่:</strong> {studentInfo.number}</p>
+                                    <p><strong>เลขประจำตัว:</strong> {studentInfo.studentId}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className={`bg-white rounded-xl shadow border border-slate-200 overflow-hidden ${isSubmitted ? 'opacity-75 pointer-events-none' : ''}`}>
+                        <div className="bg-indigo-600 text-white px-6 py-4">
+                            <h3 className="text-lg font-semibold flex items-center gap-2">
+                                <User className="w-5 h-5" /> ข้อมูลนักเรียน (Student Information)
+                            </h3>
+                        </div>
+                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">ชื่อ-สกุล (Name-Surname) <span className="text-red-500">*</span></label>
+                                <input name="name" placeholder="ด.ช. รักเรียน เพียรศึกษา" value={studentInfo.name} onChange={handleInputChange} className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${showError && !studentInfo.name ? "border-red-500" : "border-slate-300"}`} />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">เลขประจำตัวนักเรียน (Student ID) <span className="text-red-500">*</span></label>
+                                <input name="studentId" placeholder="12345" value={studentInfo.studentId} onChange={handleInputChange} className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${showError && !studentInfo.studentId ? "border-red-500" : "border-slate-300"}`} />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">ชั้น (Class)</label>
+                                <input name="classLevel" placeholder="ม.1/1" value={studentInfo.classLevel} onChange={handleInputChange} className="flex h-10 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">เลขที่ (Number)</label>
+                                <input name="number" placeholder="1" value={studentInfo.number} onChange={handleInputChange} className="flex h-10 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                            </div>
+                        </div>
+                    </div>
+                    {showError && (
+                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+                            <strong className="font-bold">แจ้งเตือน!</strong> <span className="block sm:inline">กรุณากรอกชื่อและเลขประจำตัวนักเรียนให้ครบถ้วน</span>
+                        </div>
+                    )}
+
+                    <div className="space-y-6">
+                        {examData.map((q, index) => {
+                            const showContext = q.contextTitle !== currentContextTitle;
+                            if (showContext) currentContextTitle = q.contextTitle;
+                            const isCorrect = isSubmitted && answers[q.id] === q.correct;
+                            const isWrong = isSubmitted && answers[q.id] !== q.correct;
+
+                            return (
+                                <div key={q.id}>
+                                    {showContext && (
+                                        <div className="mt-8 mb-4">
+                                            <div className="inline-block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold mb-2">{q.part}</div>
+                                            <div className="bg-slate-100 border border-slate-300 rounded-xl overflow-hidden">
+                                                <div className="p-6">
+                                                    <h3 className="font-bold text-lg mb-2 text-slate-800">{q.contextTitle}</h3>
+                                                    {q.contextText && <div className="bg-white p-4 rounded border border-slate-200 font-mono text-sm whitespace-pre-wrap leading-relaxed">{q.contextText}</div>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <div className={`bg-white rounded-xl shadow border overflow-hidden border-l-4 transition-colors ${isSubmitted ? (isCorrect ? 'border-l-green-500 bg-green-50/30' : 'border-l-red-500 bg-red-50/30') : 'border-l-indigo-500 hover:shadow-md'}`}>
+                                        <div className="p-6">
+                                            <div className="flex gap-2 mb-4">
+                                                <span className="font-bold text-slate-500">{q.id}.</span>
+                                                <p className="font-medium text-lg">{q.question}</p>
+                                            </div>
+                                            <div className="space-y-2">
+                                                {q.options.map((opt, optIdx) => (
+                                                    <div key={optIdx} onClick={() => !isSubmitted && handleOptionSelect(q.id, optIdx)} className={`flex items-center space-x-2 rounded-lg p-3 border cursor-pointer transition-all ${answers[q.id] === optIdx ? 'bg-indigo-50 border-indigo-300 ring-1 ring-indigo-300' : 'hover:bg-slate-50 border-slate-200'} ${isSubmitted && q.correct === optIdx ? 'bg-green-100 border-green-400 !ring-green-400' : ''}`}>
+                                                        <div className="flex items-center justify-center h-4 w-4 shrink-0 rounded-full border border-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50">
+                                                            {answers[q.id] === optIdx && <div className="h-2.5 w-2.5 rounded-full bg-slate-900" />}
+                                                        </div>
+                                                        <label className="flex-grow cursor-pointer flex items-center gap-2 text-sm font-medium leading-none">
+                                                            <span className="font-bold text-slate-500 w-6">{getOptionLabel(optIdx)}</span> {opt}
+                                                            {isSubmitted && q.correct === optIdx && <CheckCircle2 className="w-4 h-4 text-green-600 ml-auto" />}
+                                                            {isSubmitted && answers[q.id] === optIdx && answers[q.id] !== q.correct && <XCircle className="w-4 h-4 text-red-600 ml-auto" />}
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {isSubmitted && isWrong && (
+                                                <div className="mt-3 text-sm text-red-600 pl-8">เฉลย: {getOptionLabel(q.correct)} {q.options[q.correct]}</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="sticky bottom-4 z-10 bg-white/80 backdrop-blur p-4 rounded-xl shadow-lg border border-slate-200 text-center">
+                        {!isSubmitted ? (
+                            <button onClick={handleSubmit} disabled={isSaving} className="w-full md:w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg shadow-indigo-200 transition-all disabled:opacity-50 flex items-center justify-center mx-auto">
+                                {isSaving ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" /> กำลังส่งข้อมูล (ห้ามปิด)...</>) : "ส่งคำตอบ (Submit Exam)"}
+                            </button>
+                        ) : (
+                            <button onClick={() => window.location.reload()} className="w-full md:w-1/2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-lg transition-all mx-auto">
+                                ทำข้อสอบใหม่อีกครั้ง (Reset)
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ExamApp />);
+    </script>
+</body>
+</html>
